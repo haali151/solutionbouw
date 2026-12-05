@@ -51,6 +51,12 @@ export default function CinewallsPage() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-[1500px] px-5 pb-6 sm:px-8 lg:px-12">
+        <Link href="/cinewall-zonder-haard" className="font-medium underline underline-offset-4">
+          Bekijk de mogelijkheden voor een cinewall zonder haard
+        </Link>
+      </div>
+
       <section className="px-5 pb-28 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

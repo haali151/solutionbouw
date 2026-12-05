@@ -123,6 +123,12 @@ export default function CinewallKostenPage() {
             elektrische haard, tv-meubel en afwerking.
           </p>
 
+          <p className="mt-4">
+            <Link href="/cinewall-zonder-haard" className="font-medium underline underline-offset-4">
+              Bekijk de mogelijkheden voor een cinewall zonder haard
+            </Link>
+          </p>
+
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/cinewall-configurator"
