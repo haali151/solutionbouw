@@ -57,7 +57,7 @@ export default function CinewallsPage() {
           ["#vergelijk-cinewalls", "Vergelijk opstellingen"],
           ["/cinewall-met-haard", "Met haard"],
           ["/cinewall-zonder-haard", "Zonder haard"],
-          ["#cinewall-projecten", "Bekijk projecten"],
+          ["/projecten", "Bekijk echte projecten"],
         ].map(([href, label]) => (
           <Link key={href} href={href}
             className="inline-flex min-h-11 items-center rounded-full border border-[#1C1A18]/15 px-4 text-sm font-medium hover:bg-[#E4D5C5]">
@@ -74,6 +74,9 @@ export default function CinewallsPage() {
           <h2 id="projects-title" className="mt-3 text-3xl font-light tracking-[-0.04em] sm:text-5xl">
             Bekijk cinewalls in verschillende stijlen
           </h2>
+          <Link href="/projecten" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+            Bekijk gerealiseerde projecten met foto’s en details
+          </Link>
         </div>
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

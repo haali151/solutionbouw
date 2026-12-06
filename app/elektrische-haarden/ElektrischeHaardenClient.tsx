@@ -1,12 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  haardenCatalog,
-  haardenBrands,
-} from "../DATA/haarden-catalog";
+import Image from "next/image";
+import Link from "next/link";
+import type { HaardenCard } from "../DATA/haarden-catalog";
 
-export default function ElektrischeHaardenPage() {
+export default function ElektrischeHaardenClient({
+  products: haardenCatalog,
+  brands: haardenBrands,
+}: {
+  products: HaardenCard[];
+  brands: string[];
+}) {
   const [search, setSearch] = useState("");
   const [brand, setBrand] = useState("all");
   const [sort, setSort] = useState("featured");
@@ -46,11 +51,11 @@ export default function ElektrischeHaardenPage() {
     }
 
     return products;
-  }, [search, brand, sort]);
+  }, [haardenCatalog, search, brand, sort]);
 
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const heroImage =
-    haardenCatalog.find((product) => product.images?.[0])?.images?.[0] ?? null;
+    haardenCatalog.find((product) => product.image)?.image ?? null;
 
   const formatPrice = (price: number | null) =>
     price === null
@@ -65,24 +70,24 @@ export default function ElektrischeHaardenPage() {
       {/* HEADER */}
       <header className="sticky top-0 z-50 border-b border-black/10 bg-[#f3f0e9]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-4 sm:px-8">
-          <a href="/" className="text-base font-semibold tracking-[0.22em]">
+          <Link href="/" className="text-base font-semibold tracking-[0.22em]">
             WALLMADE
-          </a>
+          </Link>
 
           <div className="flex items-center gap-2">
-            <a
+            <Link
               href="/cinewall-configurator"
               className="hidden rounded-full border border-black/15 px-4 py-2 text-xs font-medium transition hover:bg-black hover:text-white sm:inline-flex"
             >
               Cinewall ontwerpen
-            </a>
-            <a
+            </Link>
+            <Link
               href="/"
               className="rounded-full bg-black px-4 py-2 text-xs font-medium !text-white"
               style={{ color: "#ffffff", WebkitTextFillColor: "#ffffff" }}
             >
               Home
-            </a>
+            </Link>
           </div>
         </div>
       </header>
@@ -131,10 +136,12 @@ export default function ElektrischeHaardenPage() {
 
             <div className="relative min-h-[310px] overflow-hidden bg-[#11110f] lg:min-h-full">
               {heroImage ? (
-                <img
+                <Image
                   src={heroImage}
-                  alt="Elektrische haard"
-                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-10"
+                  alt="Elektrische inbouwhaard uit de Wallmade-collectie"
+                  fill
+                  sizes="(min-width: 1440px) 760px, (min-width: 1024px) 55vw, 100vw"
+                  className="object-contain p-6 sm:p-10"
                 />
               ) : null}
 
@@ -224,7 +231,7 @@ export default function ElektrischeHaardenPage() {
           <>
             <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4">
               {visibleProducts.map((product) => {
-                const image = product.images[0];
+                const image = product.image;
                 const hasDiscount =
                   product.oldPrice !== null &&
                   product.price !== null &&
@@ -238,11 +245,12 @@ export default function ElektrischeHaardenPage() {
                     >
                       <div className="relative aspect-square overflow-hidden rounded-[20px] bg-white sm:rounded-[26px]">
                         {image ? (
-                          <img
+                          <Image
                             src={image}
                             alt={product.name}
-                            loading="lazy"
-                            className="h-full w-full object-contain p-2.5 transition duration-500 group-hover:scale-[1.025] sm:p-4"
+                            fill
+                            sizes="(min-width: 1440px) 320px, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+                            className="object-contain p-2.5 transition duration-500 group-hover:scale-[1.025] sm:p-4"
                           />
                         ) : (
                           <div className="flex h-full items-center justify-center text-xs text-black/30">

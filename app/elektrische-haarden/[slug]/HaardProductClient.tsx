@@ -1,20 +1,11 @@
 "use client";
-import { safeProductHtml } from "@/app/lib/product-html";
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import type { CatalogHaard } from "../../DATA/haarden-catalog";
 
-import { use, useState } from "react";
-import { notFound } from "next/navigation";
-import { getHaardBySlug } from "../../DATA/haarden-catalog";
-
-export default function HaardProductPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = use(params);
-  const product = getHaardBySlug(slug);
+export default function HaardProductClient({ product }: { product: CatalogHaard }) {
   const [selectedImage, setSelectedImage] = useState(0);
-
-  if (!product) notFound();
 
   const formatPrice = (price: number | null) =>
     price === null
@@ -37,23 +28,23 @@ export default function HaardProductPage({
     <main className="min-h-screen bg-[#f3f0e9] text-[#171714]">
       <header className="border-b border-black/10 bg-[#f3f0e9]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8">
-          <a href="/" className="text-lg font-semibold tracking-[0.22em]">
+          <Link href="/" className="text-lg font-semibold tracking-[0.22em]">
             WALLMADE
-          </a>
-          <a
+          </Link>
+          <Link
             href="/elektrische-haarden"
             className="rounded-full border border-black/15 px-4 py-2 text-sm transition hover:bg-black hover:text-white"
           >
             ← Alle haarden
-          </a>
+          </Link>
         </div>
       </header>
 
       <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-8 sm:py-10 lg:py-14">
         <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-black/45">
-          <a href="/" className="hover:text-black">Home</a>
+          <Link href="/" className="hover:text-black">Home</Link>
           <span>/</span>
-          <a href="/elektrische-haarden" className="hover:text-black">Haarden</a>
+          <Link href="/elektrische-haarden" className="hover:text-black">Haarden</Link>
           <span>/</span>
           <span className="max-w-[220px] truncate text-black/70">{product.name}</span>
         </div>
@@ -63,10 +54,12 @@ export default function HaardProductPage({
             <div className="relative overflow-hidden rounded-[28px] bg-white shadow-[0_20px_70px_rgba(0,0,0,.07)]">
               <div className="aspect-[1/1] sm:aspect-[1.08/1]">
                 {product.images[selectedImage] ? (
-                  <img
+                  <Image
                     src={product.images[selectedImage]}
                     alt={product.name}
-                    className="h-full w-full object-contain p-4 sm:p-8"
+                    fill
+                    sizes="(min-width: 1440px) 750px, (min-width: 1024px) 55vw, 100vw"
+                    className="object-contain p-4 sm:p-8"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-black/35">
@@ -93,6 +86,7 @@ export default function HaardProductPage({
                   <button
                     key={`${image}-${index}`}
                     type="button"
+                    aria-pressed={selectedImage === index}
                     onClick={() => setSelectedImage(index)}
                     className={`h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-white transition ${
                       selectedImage === index
@@ -100,9 +94,11 @@ export default function HaardProductPage({
                         : "opacity-65 hover:opacity-100"
                     }`}
                   >
-                    <img
+                    <Image
                       src={image}
-                      alt={`${product.name} ${index + 1}`}
+                      alt={`${product.name} – foto ${index + 1}`}
+                      width={76}
+                      height={76}
                       className="h-full w-full object-contain p-1.5"
                     />
                   </button>
@@ -170,12 +166,12 @@ export default function HaardProductPage({
                 Vraag advies via WhatsApp
               </a>
 
-              <a
+              <Link
                 href="/cinewall-configurator"
                 className="mt-3 flex w-full items-center justify-center rounded-full border border-white/15 px-6 py-4 text-sm font-medium transition hover:bg-white hover:text-black"
               >
                 Combineer met een Cinewall
-              </a>
+              </Link>
 
               <p className="mt-4 text-center text-[11px] leading-5 text-white/35">
                 Hulp nodig met maat, model of plaatsing? Wij denken met je mee.
@@ -196,10 +192,14 @@ export default function HaardProductPage({
                 Over deze haard
               </h2>
             </div>
-            <div
-              className="max-w-3xl text-[15px] leading-8 text-black/60 [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_p]:mb-4 [&_strong]:font-semibold [&_strong]:text-black"
-              dangerouslySetInnerHTML={{ __html: safeProductHtml(product.description) }}
-            />
+            <div className="max-w-3xl text-[15px] leading-8 text-black/65">
+              <p>{product.description}</p>
+              <ul aria-label="Kenmerken" className="mt-4 flex flex-wrap gap-2">
+                {product.facts.map((fact) => (
+                  <li key={fact} className="rounded-full border border-black/10 px-3 py-1 text-xs font-medium">{fact}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
       )}
@@ -256,12 +256,12 @@ export default function HaardProductPage({
             Combineer de haard met een Cinewall, wandpanelen, verlichting en maatwerk.
             Stel jouw ontwerp samen en ontdek wat bij jouw ruimte past.
           </p>
-          <a
+          <Link
             href="/cinewall-configurator"
             className="mt-7 inline-flex rounded-full bg-black px-7 py-4 text-sm font-semibold text-white transition hover:scale-[1.02]"
           >
             Ontwerp jouw Cinewall →
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -275,12 +275,12 @@ export default function HaardProductPage({
           >
             WhatsApp
           </a>
-          <a
+          <Link
             href="/cinewall-configurator"
             className="flex flex-1 items-center justify-center rounded-full border border-black/15 px-4 py-3.5 text-center text-sm font-semibold"
           >
             Cinewall ontwerpen
-          </a>
+          </Link>
         </div>
       </div>
     </main>

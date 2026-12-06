@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { projectPath, wallmadeProjects } from "./lib/wallmade-projects";
 
 const heroImage = "/wallmade-hero.png";
 const projectImages = Array.from(
@@ -15,7 +16,7 @@ const contactMessage =
   "Hallo Wallmade, ik ben geïnteresseerd in een Cinewall of interieur op maat. Ik ontvang graag meer informatie en bespreek graag de mogelijkheden.";
 
 const whatsappUrl = `https://wa.me/31643583800?text=${encodeURIComponent(contactMessage)}`;
-const instagramUrl = "https://www.instagram.com/solutionbouw.nl/";
+const instagramUrl = "https://www.instagram.com/wallmade.nl/";
 const emailUrl = `mailto:solutionbouw.official@gmail.com?subject=${encodeURIComponent(
   "Wallmade – informatie en offerte"
 )}&body=${encodeURIComponent(contactMessage)}`;
@@ -23,7 +24,7 @@ const emailUrl = `mailto:solutionbouw.official@gmail.com?subject=${encodeURIComp
 type Channel = "whatsapp" | "instagram" | "email";
 
 const navLinks = [
-  ["Projecten", "#projecten"],
+  ["Projecten", "/projecten"],
   ["Cinewall Ontwerpen", "/cinewall-ontwerpen"],
   ["Collectie", "#collectie"],
   ["AI Designer", "/ai-designer"],
@@ -105,61 +106,21 @@ function Brand() {
 }
 
 export default function Home() {
-  useEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    window.scrollTo(0, 0);
-
-    return () => {
-      if ("scrollRestoration" in window.history) {
-        window.history.scrollRestoration = "auto";
-      }
-    };
-  }, []);
-  useEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    window.scrollTo(0, 0);
-
-    return () => {
-      if ("scrollRestoration" in window.history) {
-        window.history.scrollRestoration = "auto";
-      }
-    };
-  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const menuRef = useRef<HTMLDialogElement>(null);
-  const galleryRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!menuOpen && selectedProject === null) return;
+    if (!menuOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
-  }, [menuOpen, selectedProject]);
+  }, [menuOpen]);
 
   useEffect(() => {
     const dialog = menuRef.current;
     if (menuOpen && dialog && !dialog.open) dialog.showModal();
     if (!menuOpen && dialog?.open) dialog.close();
   }, [menuOpen]);
-
-  useEffect(() => {
-    const dialog = galleryRef.current;
-    if (selectedProject !== null && dialog && !dialog.open) dialog.showModal();
-    if (selectedProject === null && dialog?.open) dialog.close();
-  }, [selectedProject]);
-
-  function moveProject(direction: number) {
-    setSelectedProject((current) =>
-      current === null ? null : (current + direction + projectImages.length) % projectImages.length
-    );
-  }
 
   const collections = [
     {
@@ -234,10 +195,10 @@ export default function Home() {
                   <span className="whitespace-nowrap">Vergelijk cinewalls</span>
                   <ArrowIcon />
                 </Link>
-                <a href="#projecten"
+                <Link href="/projecten"
                   className="flex h-[52px] items-center justify-center gap-3 rounded-full border border-white/25 bg-black/35 px-4 text-[12px] font-medium !text-white backdrop-blur-md sm:h-14 sm:min-w-[210px] sm:text-sm">
                   Bekijk projecten <ArrowIcon />
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -272,34 +233,34 @@ export default function Home() {
                 Onze projecten.
               </h2>
             </div>
-            <button type="button" onClick={() => setSelectedProject(0)}
-              className="mt-1 flex shrink-0 items-center gap-1 text-[8px] font-medium text-black/70 sm:text-sm">
-              Bekijk alle <ArrowIcon className="h-3.5 w-3.5" />
-            </button>
+            <Link href="/projecten"
+              className="mt-1 inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs font-semibold text-black/70 sm:text-sm">
+              Alle projecten <ArrowIcon className="h-3.5 w-3.5" />
+            </Link>
           </div>
-          <p className="mt-3 max-w-[310px] text-[12px] leading-[1.45] text-black/50 sm:max-w-xl sm:text-base">
-            Bekijk gerealiseerde cinewalls en maatwerkinterieurs, gebouwd en afgewerkt door Wallmade.
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#55483F] sm:text-base">
+            Bekijk hoe verlichte nissen, een brede haard of een lichtboog eruitzien in echte woonruimtes.
           </p>
 
-          <div className="-mx-1 mt-5 flex gap-2 overflow-hidden">
-            {[
-              { label: "Modern", image: projectImages[0], project: 0 },
-              { label: "Luxe", image: projectImages[3], project: 3 },
-              { label: "Minimalistisch", image: projectImages[2], project: 2 },
-            ].map((item) => (
-              <button type="button" key={item.label} onClick={() => setSelectedProject(item.project)}
-                className="group relative h-[158px] min-w-[31%] flex-1 overflow-hidden rounded-[12px] bg-[#D8CEC0] text-left sm:h-[430px]">
-                <Image src={item.image} alt={`${item.label} Wallmade project`} fill
-                  sizes="(min-width: 640px) 33vw, 31vw"
-                  className="object-cover transition duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-2.5 text-white sm:p-6">
-                  <p className="text-[11px] font-light sm:text-2xl">{item.label}</p>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/60 bg-black/20 sm:h-11 sm:w-11">
-                    <ArrowIcon className="h-3 w-3 sm:h-4 sm:w-4" />
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {wallmadeProjects.map((project) => (
+              <Link key={project.slug} href={projectPath(project.slug)}
+                className="group relative block min-h-56 overflow-hidden rounded-[18px] bg-[#D8CEC0] text-left sm:min-h-[300px] lg:min-h-[380px]">
+                <Image src={project.cover.src} alt={project.cover.alt} fill
+                  sizes="(min-width: 1280px) 420px, (min-width: 640px) 33vw, 100vw"
+                  style={{ objectPosition: project.cover.position }}
+                  className="object-cover transition duration-500 group-hover:scale-[1.025]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 text-white sm:p-5">
+                  <div>
+                    <p className="text-xs font-medium text-white/85">{project.label}</p>
+                    <p className="mt-1 text-xl font-light leading-tight !text-white sm:text-2xl">{project.title}</p>
+                  </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/60 bg-black/20">
+                    <ArrowIcon className="h-4 w-4" />
                   </span>
                 </div>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -573,6 +534,7 @@ export default function Home() {
               <div className="mt-3 flex flex-col gap-2 text-xs text-white/60">
                 <Link href="/ai-designer" className="!text-white">AI Designer</Link>
                 <Link href="/cinewalls" className="!text-white">Cinewalls</Link>
+                <Link href="/projecten" className="!text-white">Cinewall projecten</Link>
                 <Link href="/elektrische-haarden" className="!text-white">Sfeerhaarden</Link>
                 <Link href="/wandpanelen" className="!text-white">Wandpanelen</Link>
               </div>
@@ -613,7 +575,7 @@ export default function Home() {
       </footer>
 
       {/* MOBILE STICKY BAR - ONGEWIJZIGD */}
-      {!menuOpen && selectedProject === null && (
+      {!menuOpen && (
         <div className="fixed left-3 right-3 z-[90] grid grid-cols-[1.15fr_0.95fr_auto] gap-1.5 rounded-full border border-white/10 bg-[#151412]/95 p-1.5 shadow-[0_14px_45px_rgba(0,0,0,0.28)] backdrop-blur-xl lg:hidden"
           style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}>
           <Link href="/ai-designer"
@@ -631,108 +593,6 @@ export default function Home() {
           </a>
         </div>
       )}
-      {/* LIGHTBOX */}
-      <dialog
-        ref={galleryRef}
-        onCancel={() => setSelectedProject(null)}
-        onClose={() => setSelectedProject(null)}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowRight") {
-            event.preventDefault();
-            moveProject(1);
-          }
-          if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            moveProject(-1);
-          }
-        }}
-        className="!fixed !inset-0 !m-0 !h-[100dvh] !max-h-none !w-[100dvw] !max-w-none !border-0 !bg-black !p-0 text-white backdrop:!bg-black"
-      >
-        {selectedProject !== null && (
-          <div
-            className="relative flex h-[100dvh] w-full items-center justify-center px-2 py-16 sm:p-8"
-            onClick={(event) => {
-              if (event.target === event.currentTarget) {
-                setSelectedProject(null);
-              }
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedProject(null)}
-              className="fixed right-4 top-4 z-30 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/70 shadow-lg backdrop-blur-md"
-              aria-label="Galerij sluiten"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-
-            <div className="relative flex w-full max-w-6xl items-center justify-center">
-              <button
-                type="button"
-                onClick={() => moveProject(-1)}
-                className="absolute left-1 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/55 shadow-lg backdrop-blur-md sm:left-4"
-                aria-label="Vorige project"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-6 w-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m15 18-6-6 6-6" />
-                </svg>
-              </button>
-
-              <div className="relative h-[72dvh] w-[calc(100vw-16px)] max-w-6xl overflow-hidden">
-                <Image
-                  src={projectImages[selectedProject]}
-                  alt={`Wallmade project ${selectedProject + 1}`}
-                  fill
-                  sizes="100vw"
-                  priority
-                  className="object-contain"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => moveProject(1)}
-                className="absolute right-1 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/55 shadow-lg backdrop-blur-md sm:right-4"
-                aria-label="Volgende project"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-6 w-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-              </button>
-            </div>
-
-            <div className="fixed bottom-5 left-1/2 z-30 -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-xs text-white/80 backdrop-blur-md">
-              {selectedProject + 1} / {projectImages.length}
-            </div>
-          </div>
-        )}
-      </dialog>
-
       {/* MOBILE MENU */}
       <dialog ref={menuRef} onCancel={() => setMenuOpen(false)} onClose={() => setMenuOpen(false)}
         onClick={(event) => { if (event.target === event.currentTarget) setMenuOpen(false); }}

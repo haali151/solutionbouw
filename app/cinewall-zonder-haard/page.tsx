@@ -46,6 +46,10 @@ export default function CinewallZonderHaardPage() {
             </Link>
             <Link href="/cinewall-kosten" className={textLink}>Bekijk de prijzen</Link>
           </div>
+          <Link href="/projecten/cinewall-zonder-haard-lichtboog"
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+            Zie een echte cinewall zonder haard met lichtboog
+          </Link>
         </section>
 
         <section aria-labelledby="indeling" className="mt-14">

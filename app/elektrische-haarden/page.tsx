@@ -1,6 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
+import Link from "next/link";
 import ElektrischeHaardenClient from "./ElektrischeHaardenClient";
-import { haardenCatalog } from "../DATA/haarden-catalog";
+import { haardenCatalog, haardenBrands, haardenCards } from "../DATA/haarden-catalog";
 
 export const metadata: Metadata = {
   title: "Elektrische Sfeerhaarden | Elektrische Haard Kopen",
@@ -67,28 +68,7 @@ export default function ElektrischeHaardenPage() {
     "@type": "ListItem",
     position: index + 1,
     url: `${baseUrl}/elektrische-haarden/${product.slug}`,
-    item: {
-      "@type": "Product",
-      name: product.name,
-      url: `${baseUrl}/elektrische-haarden/${product.slug}`,
-      image: product.images?.[0] ?? undefined,
-      category: product.productType || "Elektrische sfeerhaard",
-      brand: {
-        "@type": "Brand",
-        name: product.brand,
-      },
-      ...(product.price !== null
-        ? {
-            offers: {
-              "@type": "Offer",
-              priceCurrency: "EUR",
-              price: product.price,
-              availability: "https://schema.org/InStock",
-              url: `${baseUrl}/elektrische-haarden/${product.slug}`,
-            },
-          }
-        : {}),
-    },
+    name: product.name,
   }));
 
   const schema = {
@@ -139,7 +119,29 @@ export default function ElektrischeHaardenPage() {
         }}
       />
 
-      <ElektrischeHaardenClient />
+      <ElektrischeHaardenClient products={haardenCards} brands={haardenBrands} />
+      <section className="border-t border-black/10 bg-[#EEE5DA] px-5 py-10 text-[#201A16] sm:px-8">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-3xl font-light tracking-tight">Modellen per merk</h2>
+          <p className="mt-2 text-sm text-[#55483F]">Ga rechtstreeks naar de elektrische haard die je zoekt.</p>
+          <div className="mt-5 divide-y divide-black/15 border-y border-black/15">
+            {haardenBrands.map((brand) => {
+              const models = haardenCards.filter((product) => product.brand === brand);
+              return (
+                <details key={brand} className="py-3">
+                  <summary className="min-h-8 cursor-pointer font-medium">{brand} ({models.length})</summary>
+                  <ul className="grid gap-x-6 gap-y-2 pb-3 pl-4 pt-2 sm:grid-cols-2">
+                    {models.map((product) => (
+                      <li key={product.slug}><Link href={`/elektrische-haarden/${product.slug}`} prefetch={false} className="text-sm underline underline-offset-4">{product.name}</Link></li>
+                    ))}
+                  </ul>
+                </details>
+              );
+            })}
+          </div>
+          <Link href="/cinewall-met-haard" className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Bekijk hoe een haard in een cinewall past</Link>
+        </div>
+      </section>
     </>
   );
 }

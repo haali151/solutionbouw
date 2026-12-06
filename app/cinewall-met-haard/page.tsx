@@ -158,6 +158,10 @@ export default function CinewallMetHaardPage() {
               Probeer de AI Designer
             </Link>
           </div>
+          <Link href="/projecten/cinewall-met-haard-zes-verlichte-nissen"
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+            Bekijk een gerealiseerde cinewall met haard en zes nissen
+          </Link>
         </div>
       </section>
 

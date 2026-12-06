@@ -1,11 +1,17 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HaardProductClient from "./HaardProductClient";
-import { getHaardBySlug } from "../../DATA/haarden-catalog";
+import { getHaardBySlug, haardenCatalog } from "../../DATA/haarden-catalog";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return haardenCatalog.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -25,7 +31,7 @@ export async function generateMetadata({
 
   const title = `${product.name} | Elektrische Sfeerhaard`;
 
-  const description = `${product.name} van ${product.brand}. Bekijk deze elektrische sfeerhaard bij Wallmade, inclusief afbeeldingen, prijs en productinformatie.`;
+  const description = `Bekijk ${product.name} bij Wallmade. ${product.facts.join(", ").replace(/, ([^,]+)$/, " en $1")}. Vergelijk foto’s, uitvoeringen en prijs.`;
 
   const canonical = `/elektrische-haarden/${slug}`;
 
@@ -82,7 +88,7 @@ export default async function HaardProductPage({ params }: Props) {
     "@type": "Product",
     name: product.name,
     category: product.productType || "Elektrische sfeerhaard",
-    image: product.images ?? [],
+    image: product.images.map((image) => new URL(image, "https://wallmade.nl").href),
     brand: {
       "@type": "Brand",
       name: product.brand,
@@ -94,9 +100,9 @@ export default async function HaardProductPage({ params }: Props) {
           offers: {
             "@type": "Offer",
             url: productUrl,
-            priceCurrency: "EUR",
+            priceCurrency: product.currency,
             price: product.price,
-            availability: "https://schema.org/InStock",
+            availability: product.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
           },
         }
       : {}),
@@ -111,7 +117,7 @@ export default async function HaardProductPage({ params }: Props) {
         }}
       />
 
-      <HaardProductClient params={params} />
+      <HaardProductClient product={product} />
     </>
   );
 }
