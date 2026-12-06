@@ -84,7 +84,7 @@ export default async function ProjectPage({ params }: Props) {
                 Vraag advies via WhatsApp
               </a>
               <Link href={`/cinewall-configurator?preset=${project.preset}`} className="inline-flex items-center rounded-full border border-[#201A16]/20 px-5 py-3.5 text-sm font-semibold hover:bg-white">
-                Bereken een vergelijkbare opstelling
+                Bereken jouw eigen opstelling
               </Link>
             </div>
           </div>

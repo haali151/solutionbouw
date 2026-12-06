@@ -10,7 +10,7 @@ import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
 
 const WHATSAPP = "31643583800";
 const EMAIL = "solutionbouw.official@gmail.com";
-const INSTAGRAM = "https://www.instagram.com/solutionbouw.nl/";
+const INSTAGRAM = "https://www.instagram.com/wallmade.nl/";
 
 const initialConfig = {
   type: "",
