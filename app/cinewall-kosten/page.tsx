@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cinewallTypes, money } from "../lib/cinewall-configurations";
 
 export const metadata: Metadata = {
   title: "Cinewall Kosten & Prijzen | Wat Kost een Cinewall?",
@@ -10,28 +11,11 @@ export const metadata: Metadata = {
   },
 };
 
-const prices = [
-  {
-    name: "Simple",
-    description: "Strakke cinewall zonder nissen",
-    price: "€ 1.400",
-  },
-  {
-    name: "2 nissen",
-    description: "1 nis aan iedere zijde",
-    price: "€ 2.000",
-  },
-  {
-    name: "4 nissen",
-    description: "2 nissen aan iedere zijde",
-    price: "€ 2.600",
-  },
-  {
-    name: "6 nissen",
-    description: "3 nissen aan iedere zijde",
-    price: "€ 3.200",
-  },
-];
+const prices = cinewallTypes.map(({ name, description, price }) => ({
+  name,
+  description,
+  price: money(price),
+}));
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -139,10 +123,10 @@ export default function CinewallKostenPage() {
             </Link>
 
             <Link
-              href="/cinewall-met-haard"
+              href="/cinewalls#vergelijk-cinewalls"
               className="rounded-full border border-black/15 px-7 py-4 text-sm font-medium"
             >
-              Cinewall met haard bekijken
+              Vergelijk voorbeeldopstellingen
             </Link>
           </div>
         </div>

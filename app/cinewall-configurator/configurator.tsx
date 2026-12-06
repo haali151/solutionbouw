@@ -1,0 +1,1241 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+
+import { cabinets, cinewallTypes, cinewallWidthExtra, fireplaces, money, type CinewallPreset } from "../lib/cinewall-configurations";
+
+const WHATSAPP_NUMBER = "31643583800";
+
+function getIncludedItems(hasFireplace: boolean, hasNiches: boolean) {
+  return [
+    "Montage van de Cinewall",
+    "Montage van de televisie",
+    ...(hasFireplace ? ["Montage van de elektrische haard"] : []),
+    "Stuc- en bouwwerkzaamheden",
+    ...(hasNiches ? ["Verlichting in de nissen"] : []),
+    "Voorbereiding televisie-aansluiting",
+    ...(hasFireplace ? ["Voorbereiding haard-aansluiting"] : []),
+    "Aanpassen bestaande bekabeling GRATIS",
+    "Transport inbegrepen",
+    "BTW inbegrepen",
+  ];
+}
+
+function ToggleOption({
+
+  title,
+
+  description,
+
+  price,
+
+  active,
+
+  disabled = false,
+
+  onClick,
+
+}: {
+
+  title: string;
+
+  description: string;
+
+  price: string;
+
+  active: boolean;
+
+  disabled?: boolean;
+
+  onClick: () => void;
+
+}) {
+
+  return (
+
+    <button
+
+      type="button"
+
+      disabled={disabled}
+
+      onClick={onClick}
+
+      aria-pressed={active}
+
+      className={`w-full min-w-0 touch-manipulation rounded-[22px] border p-4 text-left transition-colors duration-75 ${
+
+        disabled
+
+          ? "cursor-not-allowed border-black/[0.05] bg-black/[0.025] opacity-40"
+
+          : active
+
+          ? "border-[#C17D49] bg-[#FFF8F0]"
+
+          : "border-black/[0.08] bg-white"
+
+      }`}
+
+    >
+
+      <div className="flex min-w-0 items-center justify-between gap-3">
+
+        <div className="min-w-0 flex-1">
+
+          <p className="break-words text-[15px] font-medium text-[#1D1D1B]">
+
+            {title}
+
+          </p>
+
+          <p className="mt-1 break-words text-xs leading-5 text-black/45">
+
+            {description}
+
+          </p>
+
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+
+          <span className="hidden text-xs font-medium text-black/45 min-[370px]:block">
+
+            {price}
+
+          </span>
+
+          <span
+
+            className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+
+              active ? "bg-[#C17D49]" : "bg-black/15"
+
+            }`}
+
+          >
+
+            <span
+
+              className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+
+                active ? "translate-x-6" : "translate-x-1"
+
+              }`}
+
+            />
+
+          </span>
+
+        </div>
+
+      </div>
+
+      <p className="mt-3 text-xs font-medium text-[#9B6038] min-[370px]:hidden">
+
+        {price}
+
+      </p>
+
+    </button>
+
+  );
+
+}
+
+export default function CinewallConfigurator({
+  preset,
+  inspirationDesign,
+}: {
+  preset: CinewallPreset | null;
+  inspirationDesign: string;
+}) {
+
+  const [cinewallType, setCinewallType] = useState(preset?.cinewallType ?? "simple");
+
+  const [width, setWidth] = useState(preset?.width ?? 2);
+
+  const [fireplace, setFireplace] = useState(preset?.fireplace ?? "none");
+
+  const [cabinet, setCabinet] = useState(preset?.cabinet ?? "none");
+
+  const [woodInNiches, setWoodInNiches] = useState(false);
+
+  const [painting, setPainting] = useState(false);
+
+  const [removeOld, setRemoveOld] = useState(false);
+
+  const [extraPowerPoints, setExtraPowerPoints] = useState(0);
+
+  const selectedCinewall =
+
+    cinewallTypes.find((item) => item.id === cinewallType) ??
+
+    cinewallTypes[0];
+
+  const selectedFireplace =
+
+    fireplaces.find((item) => item.id === fireplace) ?? null;
+
+  const selectedCabinet =
+
+    cabinets.find((item) => item.id === cabinet) ?? cabinets[0];
+
+  const fireplaceFamily = selectedFireplace?.name ?? "none";
+
+  const currentFamilyFireplaces = selectedFireplace
+
+    ? fireplaces.filter((item) => item.name === selectedFireplace.name)
+
+    : [];
+
+  const widthExtra = cinewallWidthExtra(width);
+
+  const total = useMemo(() => {
+
+    let result = selectedCinewall.price;
+
+    result += widthExtra;
+
+    if (selectedFireplace) {
+
+      result += selectedFireplace.price;
+
+    }
+
+    result += selectedCabinet.price;
+
+    if (woodInNiches && selectedCinewall.shelves > 0) {
+
+      result += 300;
+
+    }
+
+    if (painting) {
+
+      result += 600;
+
+    }
+
+    if (removeOld) {
+
+      result += 500;
+
+    }
+
+    result += extraPowerPoints * 100;
+
+    return result;
+
+  }, [
+
+    selectedCinewall,
+
+    widthExtra,
+
+    selectedFireplace,
+
+    selectedCabinet,
+
+    woodInNiches,
+
+    painting,
+
+    removeOld,
+
+    extraPowerPoints,
+
+  ]);
+
+  const aiUrl =
+
+    `/ai-designer?type=${encodeURIComponent(selectedCinewall.name)}` +
+
+    `&width=${width}` +
+
+    `&fireplace=${encodeURIComponent(
+
+      selectedFireplace
+
+        ? `${selectedFireplace.name} ${selectedFireplace.size}`
+
+        : "Geen"
+
+    )}` +
+
+    `&cabinet=${encodeURIComponent(selectedCabinet.name)}` +
+
+    `&wood=${woodInNiches}` +
+
+    `&price=${total}`;
+
+  function chooseCinewall(id: string) {
+
+    const next = cinewallTypes.find((item) => item.id === id);
+
+    if (!next) return;
+
+    setCinewallType(id);
+
+    if (next.shelves === 0) {
+
+      setWoodInNiches(false);
+
+    }
+
+  }
+
+  function chooseFireplaceFamily(family: string) {
+
+    if (family === "none") {
+
+      setFireplace("none");
+
+      return;
+
+    }
+
+    const first = fireplaces.find((item) => item.name === family);
+
+    if (first) {
+
+      setFireplace(first.id);
+
+    }
+
+  }
+
+  function openQuote() {
+    const message = [
+      "Hallo Wallmade,",
+      "",
+      "Ik wil graag een offerte aanvragen voor deze Cinewall.",
+      "",
+      "MIJN CONFIGURATIE",
+      ...(inspirationDesign
+        ? [`- Inspiratie ontwerp: ${inspirationDesign}`]
+        : []),
+      `- Model: ${selectedCinewall.name}`,
+      `- Cinewall breedte: ${width} meter`,
+      `- Nissen: ${selectedCinewall.shelves}`,
+      `- Elektrische haard: ${
+        selectedFireplace
+          ? `${selectedFireplace.name} ${selectedFireplace.size}`
+          : "Geen"
+      }`,
+      `- TV-meubel: ${selectedCabinet.name}`,
+      `- Hout in de nissen: ${
+        woodInNiches && selectedCinewall.shelves > 0 ? "Ja" : "Nee"
+      }`,
+      `- Wit schilderwerk: ${painting ? "Ja" : "Nee"}`,
+      `- Oude Cinewall verwijderen: ${removeOld ? "Ja" : "Nee"}`,
+      `- Extra stroompunten: ${extraPowerPoints}`,
+      "",
+      `Geschatte totaalprijs: ${money(total)}`,
+      "",
+      "Ik kan via WhatsApp ook een foto en de exacte wandmaten sturen.",
+    ].join("\n");
+
+    window.open(
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
+return (
+
+    <main
+
+      lang="nl"
+
+      className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F5F1EA] pb-32 text-[#1D1D1B] [touch-action:manipulation] [&_button]:touch-manipulation [&_button]:select-none lg:pb-16"
+
+    >
+
+      {/* HEADER */}
+
+      <header className="sticky top-0 z-40 w-full border-b border-black/[0.06] bg-[#F5F1EA]/95 backdrop-blur-xl">
+
+        <div className="mx-auto flex w-full max-w-[1380px] items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+
+          <Link
+
+            href="/"
+
+            className="min-w-0 truncate text-xs font-semibold uppercase tracking-[0.22em] min-[360px]:text-sm"
+
+          >
+
+            Wallmade
+
+          </Link>
+
+          <Link
+
+            href={preset ? "/cinewalls#vergelijk-cinewalls" : "/"}
+
+            className="shrink-0 rounded-full border border-black/10 bg-white/60 px-4 py-2.5 text-sm"
+
+          >
+
+            ← Terug
+
+          </Link>
+
+        </div>
+
+      </header>
+
+      <div className="mx-auto w-full max-w-[1380px] min-w-0 px-4 pb-12 pt-8 sm:px-6 lg:px-8 lg:pt-14">
+
+        {/* HERO */}
+
+        <section className="min-w-0">
+
+          <div className="flex min-w-0 items-center gap-3">
+
+            <span className="h-px w-9 shrink-0 bg-[#C17D49]" />
+
+            <p className="min-w-0 truncate text-[10px] uppercase tracking-[0.27em] text-[#9B6038] sm:text-xs">
+
+              Cinewall configurator
+
+            </p>
+
+          </div>
+
+          <h1 className="mt-6 max-w-[800px] break-words text-[clamp(3rem,14vw,5rem)] font-light leading-[0.92] tracking-[-0.055em]">
+
+            Stel jouw
+
+            <br />
+
+            Cinewall samen.
+
+          </h1>
+
+          <p className="mt-6 max-w-2xl text-[15px] leading-7 text-black/50">
+
+            Kies jouw model, afmetingen, haard en afwerking. De prijs verandert
+
+            direct mee met jouw keuzes.
+
+          </p>
+
+        </section>
+
+        {/* STEPS */}
+
+        <div className="mt-8 w-full min-w-0 overflow-hidden">
+
+          <div className="flex w-full gap-2 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+            {[
+
+              ["01", "Model"],
+
+              ["02", "Maat"],
+
+              ["03", "Haard"],
+
+              ["04", "Meubel"],
+
+              ["05", "Extra's"],
+
+            ].map(([number, label]) => (
+
+              <div
+
+                key={number}
+
+                className="flex shrink-0 items-center gap-2 rounded-full border border-black/[0.07] bg-white/55 px-4 py-2.5 text-xs"
+
+              >
+
+                <span className="text-[#B97848]">{number}</span>
+
+                <span className="text-black/50">{label}</span>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
+
+        {/* CONTENT */}
+
+        <div className="mt-5 grid w-full min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-7">
+
+          <div className="w-full min-w-0 space-y-5">
+
+            {/* MODEL */}
+
+            <section className="w-full min-w-0 overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/55 p-4 sm:p-6">
+
+              <p className="text-[10px] uppercase tracking-[0.27em] text-[#9B6038]">
+
+                Stap 01
+
+              </p>
+
+              <h2 className="mt-3 text-2xl font-medium tracking-[-0.03em]">
+
+                Kies jouw model
+
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-black/45">
+
+                Tik op een model om direct te wisselen.
+
+              </p>
+
+              <div className="mt-5 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+
+                {cinewallTypes.map((item) => {
+
+                  const active = cinewallType === item.id;
+
+                  return (
+
+                    <button
+
+                      key={item.id}
+
+                      type="button"
+
+                      onClick={() => chooseCinewall(item.id)}
+
+                      aria-pressed={active}
+
+                      className={`w-full min-w-0 touch-manipulation overflow-hidden rounded-[22px] border p-4 text-left transition active:scale-[0.995] ${
+
+                        active
+
+                          ? "border-[#C17D49] bg-[#FFF8F0]"
+
+                          : "border-black/[0.08] bg-white"
+
+                      }`}
+
+                    >
+
+                      <div className="flex min-w-0 items-start justify-between gap-3">
+
+                        <div className="min-w-0 flex-1">
+
+                          <p className="break-words text-lg font-medium">
+
+                            {item.name}
+
+                          </p>
+
+                          <p className="mt-2 break-words text-sm leading-5 text-black/45">
+
+                            {item.description}
+
+                          </p>
+
+                        </div>
+
+                        {active && (
+
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C17D49] text-sm text-white">
+
+                            ✓
+
+                          </span>
+
+                        )}
+
+                      </div>
+
+                      <div className="mt-7 flex min-w-0 items-end justify-between gap-3">
+
+                        <span className="text-xs text-black/35">Basisprijs</span>
+
+                        <span className="shrink-0 font-semibold">
+
+                          {money(item.price)}
+
+                        </span>
+
+                      </div>
+
+                    </button>
+
+                  );
+
+                })}
+
+              </div>
+
+              <p className="mt-4 text-xs leading-5 text-black/40">
+
+                Basisprijzen gelden voor een Cinewall tot 2 meter breed.
+
+              </p>
+
+            </section>
+
+            {/* WIDTH */}
+
+            <section className="w-full min-w-0 overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/55 p-4 sm:p-6">
+              <p className="text-[10px] uppercase tracking-[0.27em] text-[#9B6038]">Stap 02</p>
+              <h2 className="mt-3 text-2xl font-medium tracking-[-0.03em]">Kies de breedte</h2>
+              <p className="mt-2 text-sm leading-6 text-black/45">Stel de gewenste breedte van jouw Cinewall in.</p>
+
+              <div className="mt-5 rounded-[24px] border border-black/[0.08] bg-white p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    aria-label="Breedte verkleinen"
+                    disabled={width <= 2}
+                    onClick={() => setWidth((current) => Math.max(2, Number((current - 0.5).toFixed(1))))}
+                    className="flex h-14 w-14 shrink-0 touch-manipulation select-none items-center justify-center rounded-full border border-black/10 bg-[#F5F1EA] text-3xl font-light active:scale-90 disabled:opacity-25"
+                    style={{ WebkitTapHighlightColor: "transparent" }}
+                  >−</button>
+
+                  <div className="min-w-0 flex-1 rounded-[20px] bg-[#1D1D1B] px-3 py-4 text-center text-white">
+                    <span className="block text-[11px] uppercase tracking-[0.18em] text-white/45">Breedte</span>
+                    <span className="mt-1 block text-3xl font-semibold tracking-[-0.04em]">
+                      {width.toFixed(1)}<span className="ml-1 text-lg font-normal text-white/60">m</span>
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Breedte vergroten"
+                    disabled={width >= 6}
+                    onClick={() => setWidth((current) => Math.min(6, Number((current + 0.5).toFixed(1))))}
+                    className="flex h-14 w-14 shrink-0 touch-manipulation select-none items-center justify-center rounded-full bg-[#C17D49] text-3xl font-light text-white active:scale-90 disabled:opacity-25"
+                    style={{ WebkitTapHighlightColor: "transparent" }}
+                  >+</button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-5 gap-2">
+                  {[2, 3, 4, 5, 6].map((value) => {
+                    const active = width === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setWidth(value)}
+                        aria-pressed={active}
+                        className={`min-h-[46px] touch-manipulation rounded-[14px] border text-sm font-medium active:scale-95 ${active ? "border-[#C17D49] bg-[#C17D49] text-white" : "border-black/[0.08] bg-[#F8F5F0] text-[#1D1D1B]"}`}
+                        style={{ WebkitTapHighlightColor: "transparent" }}
+                      >{value}m</button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/[0.06] pt-4">
+                  <div>
+                    <p className="text-sm font-medium">Meerprijs breedte</p>
+                    <p className="mt-0.5 text-xs text-black/40">€200 per extra meter</p>
+                  </div>
+                  <span className="shrink-0 text-base font-semibold text-[#9B6038]">
+                    {widthExtra > 0 ? `+ ${money(widthExtra)}` : "Inbegrepen"}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* FIREPLACE */}
+
+            <section className="w-full min-w-0 overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/55 p-4 sm:p-6">
+
+              <p className="text-[10px] uppercase tracking-[0.27em] text-[#9B6038]">
+
+                Stap 03
+
+              </p>
+
+              <h2 className="mt-3 text-2xl font-medium tracking-[-0.03em]">
+
+                Elektrische haard
+
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-black/45">
+
+                Kies eerst het model en daarna het formaat.
+
+              </p>
+
+              <div className="mt-5 w-full min-w-0 overflow-hidden">
+
+                <div className="flex w-full gap-2 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+                  <button
+
+                    type="button"
+
+                    onClick={() => chooseFireplaceFamily("none")}
+
+                    className={`shrink-0 rounded-full border px-4 py-3 text-sm ${
+
+                      fireplaceFamily === "none"
+
+                        ? "border-[#1D1D1B] bg-[#1D1D1B] text-white"
+
+                        : "border-black/[0.08] bg-white"
+
+                    }`}
+
+                  >
+
+                    Geen haard
+
+                  </button>
+
+                  {[
+
+                    "Royal Diamond",
+
+                    "Decori Slimline",
+
+                    "Mazar 3D",
+
+                    "Deep Diamond",
+
+                  ].map((family) => (
+
+                    <button
+
+                      key={family}
+
+                      type="button"
+
+                      onClick={() => chooseFireplaceFamily(family)}
+
+                      className={`shrink-0 rounded-full border px-4 py-3 text-sm ${
+
+                        fireplaceFamily === family
+
+                          ? "border-[#C17D49] bg-[#C17D49] text-white"
+
+                          : "border-black/[0.08] bg-white"
+
+                      }`}
+
+                    >
+
+                      {family}
+
+                    </button>
+
+                  ))}
+
+                </div>
+
+              </div>
+
+              {selectedFireplace ? (
+
+                <div className="mt-4 grid w-full min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
+
+                  {currentFamilyFireplaces.map((item) => {
+
+                    const active = fireplace === item.id;
+
+                    return (
+
+                      <button
+
+                        key={item.id}
+
+                        type="button"
+
+                        onClick={() => setFireplace(item.id)}
+
+                        className={`min-w-0 rounded-[18px] border p-3 text-left ${
+
+                          active
+
+                            ? "border-[#C17D49] bg-[#FFF8F0]"
+
+                            : "border-black/[0.08] bg-white"
+
+                        }`}
+
+                      >
+
+                        <div className="flex min-w-0 items-center justify-between gap-2">
+
+                          <span className="min-w-0 truncate text-sm font-medium">
+
+                            {item.size}
+
+                          </span>
+
+                          {active && (
+
+                            <span className="shrink-0 text-[#C17D49]">✓</span>
+
+                          )}
+
+                        </div>
+
+                        <span className="mt-2 block text-xs text-black/45">
+
+                          + {money(item.price)}
+
+                        </span>
+
+                      </button>
+
+                    );
+
+                  })}
+
+                </div>
+
+              ) : (
+
+                <div className="mt-4 rounded-[18px] bg-[#EEE5DB] p-4 text-sm leading-6 text-black/50">
+
+                  Je hebt gekozen voor een Cinewall zonder elektrische haard.
+
+                </div>
+
+              )}
+
+            </section>
+
+            {/* CABINET */}
+
+            <section className="w-full min-w-0 overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/55 p-4 sm:p-6">
+
+              <p className="text-[10px] uppercase tracking-[0.27em] text-[#9B6038]">
+
+                Stap 04
+
+              </p>
+
+              <h2 className="mt-3 text-2xl font-medium tracking-[-0.03em]">
+
+                TV-meubel
+
+              </h2>
+
+              <div className="mt-5 grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+
+                {cabinets.map((item) => {
+
+                  const active = cabinet === item.id;
+
+                  return (
+
+                    <button
+
+                      key={item.id}
+
+                      type="button"
+
+                      onClick={() => setCabinet(item.id)}
+
+                      className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-[20px] border p-4 text-left ${
+
+                        active
+
+                          ? "border-[#C17D49] bg-[#FFF8F0]"
+
+                          : "border-black/[0.08] bg-white"
+
+                      }`}
+
+                    >
+
+                      <div className="min-w-0 flex-1">
+
+                        <p className="break-words text-sm font-medium">
+
+                          {item.name}
+
+                        </p>
+
+                        <p className="mt-1 text-xs text-black/40">
+
+                          {item.price === 0
+
+                            ? "Geen meerprijs"
+
+                            : `+ ${money(item.price)}`}
+
+                        </p>
+
+                      </div>
+
+                      {active && (
+
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C17D49] text-sm text-white">
+
+                          ✓
+
+                        </span>
+
+                      )}
+
+                    </button>
+
+                  );
+
+                })}
+
+              </div>
+
+            </section>
+
+            {/* EXTRAS */}
+
+            <section className="w-full min-w-0 overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/55 p-4 sm:p-6">
+
+              <p className="text-[10px] uppercase tracking-[0.27em] text-[#9B6038]">
+
+                Stap 05
+
+              </p>
+
+              <h2 className="mt-3 text-2xl font-medium tracking-[-0.03em]">
+
+                Extra opties
+
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-black/45">
+
+                Tik op de hele optie om deze aan of uit te zetten.
+
+              </p>
+
+              <div className="mt-5 space-y-3">
+
+                <ToggleOption
+
+                  title="Hout in de nissen"
+
+                  description={
+
+                    selectedCinewall.shelves === 0
+
+                      ? "Kies eerst een Cinewall met nissen"
+
+                      : "Houten afwerking in de nissen"
+
+                  }
+
+                  price="+ €300"
+
+                  active={woodInNiches}
+
+                  disabled={selectedCinewall.shelves === 0}
+
+                  onClick={() => setWoodInNiches((value) => !value)}
+
+                />
+
+                <ToggleOption
+
+                  title="Wit schilderwerk"
+
+                  description="Complete witte afwerking"
+
+                  price="+ €600"
+
+                  active={painting}
+
+                  onClick={() => setPainting((value) => !value)}
+
+                />
+
+                <ToggleOption
+
+                  title="Oude Cinewall verwijderen"
+
+                  description="Inclusief afvoer van het bouwafval"
+
+                  price="+ €500"
+
+                  active={removeOld}
+
+                  onClick={() => setRemoveOld((value) => !value)}
+
+                />
+
+                <div className="flex w-full min-w-0 items-center justify-between gap-3 rounded-[22px] border border-black/[0.08] bg-white p-4">
+
+                  <div className="min-w-0 flex-1">
+
+                    <p className="break-words text-[15px] font-medium">
+
+                      Extra stroompunten
+
+                    </p>
+
+                    <p className="mt-1 text-xs text-black/45">
+
+                      €100 per stroompunt
+
+                    </p>
+
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+
+                    <button
+
+                      type="button"
+
+                      onClick={() =>
+
+                        setExtraPowerPoints((value) => Math.max(0, value - 1))
+
+                      }
+
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-xl"
+
+                    >
+
+                      −
+
+                    </button>
+
+                    <span className="w-7 text-center font-semibold">
+
+                      {extraPowerPoints}
+
+                    </span>
+
+                    <button
+
+                      type="button"
+
+                      onClick={() =>
+
+                        setExtraPowerPoints((value) => Math.min(10, value + 1))
+
+                      }
+
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1D1D1B] text-xl text-white"
+
+                    >
+
+                      +
+
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            {/* INCLUDED */}
+
+            <section className="w-full min-w-0 overflow-hidden rounded-[26px] bg-[#E8DED1] p-4 sm:p-6">
+
+              <p className="text-[10px] uppercase tracking-[0.27em] text-[#9B6038]">
+
+                Standaard inbegrepen
+
+              </p>
+
+              <h2 className="mt-3 text-2xl font-medium tracking-[-0.03em]">
+
+                Dit zit al in de prijs.
+
+              </h2>
+
+              <div className="mt-5 grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+
+                {getIncludedItems(Boolean(selectedFireplace), selectedCinewall.shelves > 0).map((item) => (
+
+                  <div
+
+                    key={item}
+
+                    className="flex min-w-0 items-start gap-3 rounded-[16px] bg-white/55 p-3.5"
+
+                  >
+
+                    <span className="shrink-0 text-[#B97848]">✓</span>
+
+                    <span className="min-w-0 break-words text-sm leading-5 text-black/65">
+
+                      {item}
+
+                    </span>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            </section>
+</div>
+
+          {/* DESKTOP PRICE */}
+
+          <aside className="hidden min-w-0 lg:sticky lg:top-24 lg:block lg:h-fit">
+
+            <div className="rounded-[28px] bg-[#1D1D1B] p-7 text-white">
+
+              <p className="text-[10px] uppercase tracking-[0.27em] text-[#D8A77F]">
+
+                Jouw Cinewall
+
+              </p>
+
+              <p className="mt-6 text-sm text-white/45">
+
+                Geschatte totaalprijs
+
+              </p>
+
+              <p className="mt-2 text-5xl font-light">{money(total)}</p>
+
+              <p className="mt-2 text-xs text-white/35">Inclusief BTW</p>
+
+              <div className="mt-6 border-y border-white/10 py-5 text-sm">
+
+                <div className="flex justify-between gap-4">
+
+                  <span className="text-white/45">{selectedCinewall.name}</span>
+
+                  <span>{money(selectedCinewall.price)}</span>
+
+                </div>
+
+                <div className="mt-3 flex justify-between gap-4">
+
+                  <span className="text-white/45">Breedte</span>
+
+                  <span>{width} meter</span>
+
+                </div>
+
+                {selectedFireplace && (
+
+                  <div className="mt-3 flex justify-between gap-4">
+
+                    <span className="min-w-0 truncate text-white/45">
+
+                      {selectedFireplace.name}
+
+                    </span>
+
+                    <span className="shrink-0">
+
+                      + {money(selectedFireplace.price)}
+
+                    </span>
+
+                  </div>
+
+                )}
+
+              </div>
+
+              <Link
+
+                href={aiUrl}
+
+                className="mt-6 flex w-full items-center justify-between rounded-full bg-[#C17D49] px-5 py-4"
+
+               prefetch={true}>
+
+                Bekijk met AI
+
+                <span>→</span>
+
+              </Link>
+
+              <button
+
+                type="button"
+
+                onClick={openQuote}
+
+                className="mt-3 w-full rounded-full border border-white/15 px-5 py-4"
+
+              >
+
+                Offerte aanvragen
+
+              </button>
+
+            </div>
+
+          </aside>
+
+        </div>
+
+      </div>
+
+      {/* MOBILE PRICE BAR */}
+
+      <div
+
+        className="fixed left-3 right-3 z-[80] w-auto max-w-[calc(100vw-24px)] rounded-[23px] border border-black/10 bg-[#F5F1EA]/95 p-2 shadow-[0_15px_45px_rgba(0,0,0,0.18)] backdrop-blur-xl lg:hidden"
+
+        style={{
+
+          bottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)",
+
+        }}
+
+      >
+
+        <div className="flex min-w-0 items-center gap-2">
+
+          <div className="min-w-0 flex-1 pl-2">
+
+            <p className="truncate text-[9px] uppercase tracking-[0.15em] text-black/40">
+
+              Geschatte prijs
+
+            </p>
+
+            <p className="truncate text-lg font-semibold">{money(total)}</p>
+
+          </div>
+
+          <Link
+  href={aiUrl}
+  aria-label="Bekijk met AI"
+  className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white px-3 text-[10px] font-medium whitespace-nowrap"
+ prefetch={true}>
+  <span aria-hidden="true">&#10022;</span>
+  <span>Bekijk met AI</span>
+</Link>
+
+          <button
+
+            type="button"
+
+            onClick={openQuote}
+
+            className="h-12 shrink-0 rounded-full bg-[#C17D49] px-5 text-sm font-medium text-white"
+
+          >
+
+            Offerte
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  );
+
+}

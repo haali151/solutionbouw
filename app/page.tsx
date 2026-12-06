@@ -226,12 +226,12 @@ export default function Home() {
               </h1>
               <p className="mt-3 max-w-[335px] text-[12.5px] leading-[1.5] text-white/80 sm:max-w-xl sm:text-base">
                 Ontdek cinewalls op maat met sfeerhaard, wandpanelen en interieurafwerking.
-                Visualiseer jouw ontwerp met onze AI Designer en vraag eenvoudig een offerte aan.
+                Vergelijk opstellingen en bereken direct een prijsindicatie.
               </p>
               <div className="mt-4 grid grid-cols-[1.08fr_0.92fr] gap-2.5 sm:flex">
-                <Link href="/ai-designer"
+                <Link href="/cinewalls#vergelijk-cinewalls"
                   className="flex h-[52px] items-center justify-between rounded-full bg-[#CE8B50] px-5 text-[12px] font-medium !text-white sm:h-14 sm:min-w-[230px] sm:text-sm">
-                  <span className="flex items-center gap-2 whitespace-nowrap"><SparkIcon className="h-4 w-4" />Ontwerp met AI</span>
+                  <span className="whitespace-nowrap">Vergelijk cinewalls</span>
                   <ArrowIcon />
                 </Link>
                 <a href="#projecten"

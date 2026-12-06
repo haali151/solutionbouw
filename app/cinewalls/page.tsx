@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import CinewallComparison from "../components/CinewallComparison";
 
 const projects = [
   { image: "/projects/project-1.jpg", title: "Modern", subtitle: "Strak & rustig" },
@@ -51,13 +52,29 @@ export default function CinewallsPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1500px] px-5 pb-6 sm:px-8 lg:px-12">
-        <Link href="/cinewall-zonder-haard" className="font-medium underline underline-offset-4">
-          Bekijk de mogelijkheden voor een cinewall zonder haard
-        </Link>
-      </div>
+      <nav aria-label="Populaire cinewall keuzes" className="mx-auto flex max-w-[1500px] flex-wrap gap-2 px-5 pb-7 sm:px-8 lg:px-12">
+        {[
+          ["#vergelijk-cinewalls", "Vergelijk opstellingen"],
+          ["/cinewall-met-haard", "Met haard"],
+          ["/cinewall-zonder-haard", "Zonder haard"],
+          ["#cinewall-projecten", "Bekijk projecten"],
+        ].map(([href, label]) => (
+          <Link key={href} href={href}
+            className="inline-flex min-h-11 items-center rounded-full border border-[#1C1A18]/15 px-4 text-sm font-medium hover:bg-[#E4D5C5]">
+            {label}
+          </Link>
+        ))}
+      </nav>
 
-      <section className="px-5 pb-28 sm:px-8 lg:px-12">
+      <CinewallComparison />
+
+      <section id="cinewall-projecten" aria-labelledby="projects-title" className="scroll-mt-24 px-5 pb-28 pt-10 sm:px-8 sm:pt-14 lg:px-12">
+        <div className="mx-auto mb-6 max-w-[1500px]">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#805236]">Inspiratie</p>
+          <h2 id="projects-title" className="mt-3 text-3xl font-light tracking-[-0.04em] sm:text-5xl">
+            Bekijk cinewalls in verschillende stijlen
+          </h2>
+        </div>
         <div className="mx-auto max-w-[1500px]">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project, index) => (
@@ -84,7 +101,7 @@ export default function CinewallsPage() {
                     <p className="text-[9px] uppercase tracking-[0.23em] text-white/55">
                       {project.subtitle}
                     </p>
-                    <h2 className="mt-2 text-2xl font-light sm:text-3xl">{project.title}</h2>
+                    <span className="mt-2 block text-2xl font-light sm:text-3xl">{project.title}</span>
                   </div>
                   <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/20">
                     ↗
